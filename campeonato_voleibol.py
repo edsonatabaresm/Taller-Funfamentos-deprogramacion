@@ -1,5 +1,5 @@
 # PROYECTO FINAL 4 — CAMPEONATO DE VOLEIBOL
-# Versión 2: Programación de partidos, resultados en sets y modificación de nombres
+# Versión 3: Tabla de posiciones, resumen del campeonato y validaciones completas
 
 equipos = []
 partidos = []
@@ -217,6 +217,134 @@ def modificar_nombre_equipo():
         print("Este equipo no tenía partidos registrados.")
 
 
+def buscar_fila_equipo(tabla, nombre):
+    for fila in tabla:
+        if fila["nombre"] == nombre:
+            return fila
+    return None
+
+
+def calcular_estadisticas():
+    tabla = []
+    for eq in equipos:
+        tabla.append({
+            "nombre": eq["nombre"],
+            "pj": 0,
+            "pg": 0,
+            "pp": 0,
+            "puntos": 0,
+            "porcentaje": 0.0
+        })
+
+    for p in partidos:
+        if not p["finalizado"]:
+            continue
+
+        fila1 = buscar_fila_equipo(tabla, p["equipo1"])
+        fila2 = buscar_fila_equipo(tabla, p["equipo2"])
+        if fila1 is None or fila2 is None:
+            continue
+
+        s1 = p["sets1"]
+        s2 = p["sets2"]
+
+        fila1["pj"] += 1
+        fila2["pj"] += 1
+
+        if s1 > s2:
+            fila1["pg"] += 1
+            fila2["pp"] += 1
+            if s2 == 2:
+                fila1["puntos"] += 2
+                fila2["puntos"] += 1
+            else:
+                fila1["puntos"] += 3
+        else:
+            fila2["pg"] += 1
+            fila1["pp"] += 1
+            if s1 == 2:
+                fila2["puntos"] += 2
+                fila1["puntos"] += 1
+            else:
+                fila2["puntos"] += 3
+
+    for fila in tabla:
+        if fila["pj"] > 0:
+            fila["porcentaje"] = (fila["pg"] / fila["pj"]) * 100
+        else:
+            fila["porcentaje"] = 0.0
+
+    # Ordenar de mayor a menor por puntos, luego por partidos ganados
+    n = len(tabla)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            actual = tabla[j]
+            siguiente = tabla[j + 1]
+            debe_cambiar = False
+            if siguiente["puntos"] > actual["puntos"]:
+                debe_cambiar = True
+            elif siguiente["puntos"] == actual["puntos"] and siguiente["pg"] > actual["pg"]:
+                debe_cambiar = True
+
+            if debe_cambiar:
+                tabla[j] = siguiente
+                tabla[j + 1] = actual
+
+    return tabla
+
+
+def mostrar_tabla():
+    print("\n--- TABLA DE POSICIONES ---")
+    if len(equipos) == 0:
+        print("No hay equipos registrados todavía.")
+        return
+
+    tabla = calcular_estadisticas()
+    print(f"{'Equipo':<20} {'PJ':>4} {'PG':>4} {'PP':>4} {'Pts':>5} {'% Vic':>8}")
+    print("-" * 50)
+    for fila in tabla:
+        print(
+            f"{fila['nombre']:<20} "
+            f"{fila['pj']:>4} "
+            f"{fila['pg']:>4} "
+            f"{fila['pp']:>4} "
+            f"{fila['puntos']:>5} "
+            f"{fila['porcentaje']:>7.1f}%"
+        )
+
+
+def mostrar_resumen():
+    print("\n--- RESUMEN DEL CAMPEONATO ---")
+    pendientes = 0
+    finalizados = 0
+    for p in partidos:
+        if p["finalizado"]:
+            finalizados += 1
+        else:
+            pendientes += 1
+
+    total_recaudado = 0.0
+    for eq in equipos:
+        total_recaudado += eq["cuota"]
+
+    print(f"Partidos pendientes : {pendientes}")
+    print(f"Partidos finalizados: {finalizados}")
+    print(f"Total recaudado     : ${total_recaudado:.2f}")
+
+    if len(equipos) == 0 or finalizados == 0:
+        print("Líderes             : Aún no hay partidos finalizados.")
+        return
+
+    tabla = calcular_estadisticas()
+    mayor_puntaje = tabla[0]["puntos"]
+    lideres = []
+    for fila in tabla:
+        if fila["puntos"] == mayor_puntaje:
+            lideres.append(f"{fila['nombre']} ({fila['puntos']} pts)")
+
+    print("Líderes             : " + ", ".join(lideres))
+
+
 def mostrar_menu():
     print("\n=========================================")
     print("       CAMPEONATO DE VOLEIBOL")
@@ -227,6 +355,8 @@ def mostrar_menu():
     print("4. Consultar partidos (pendientes y finalizados)")
     print("5. Registrar resultado de partido")
     print("6. Modificar nombre de equipo")
+    print("7. Generar tabla de posiciones")
+    print("8. Ver resumen del campeonato")
     print("0. Salir")
     print("=========================================")
 
@@ -249,10 +379,15 @@ def main():
             registrar_resultado()
         elif opcion == 6:
             modificar_nombre_equipo()
+        elif opcion == 7:
+            mostrar_tabla()
+        elif opcion == 8:
+            mostrar_resumen()
         elif opcion == 0:
             print("Saliendo del sistema. ¡Hasta luego!")
         else:
             print("Opción no válida. Intente de nuevo.")
 
 
-main()
+if __name__ == "__main__":
+    main()
