@@ -1,371 +1,308 @@
-# PROYECTO FINAL 4 — CAMPEONATO DE VOLEIBOL
-# Versión 3: Tabla de posiciones, resumen del campeonato y validaciones completas
+# PROYECTO FINAL 4 - CAMPEONATO DE VOLEIBOL
 
 equipos = []
 partidos = []
 
 
-def leer_entero(mensaje):
-    while True:
-        dato = input(mensaje).strip()
-        try:
-            return int(dato)
-        except ValueError:
-            print("Error: debe ingresar un número entero válido.")
-
-
-def leer_decimal_no_negativo(mensaje):
-    while True:
-        dato = input(mensaje).strip().replace(",", ".")
-        try:
-            valor = float(dato)
-            if valor < 0:
-                print("Error: la cuota no puede ser negativa.")
-            else:
-                return valor
-        except ValueError:
-            print("Error: debe ingresar un número decimal válido (ej: 0 o 50.5).")
-
-
-def existe_equipo(nombre):
-    nombre_limpio = nombre.strip().lower()
-    for equipo in equipos:
-        if equipo["nombre"].lower() == nombre_limpio:
-            return True
-    return False
-
-
 def registrar_equipo():
-    print("\n--- REGISTRAR EQUIPO ---")
-    nombre = input("Nombre del equipo: ").strip()
+    print()
+    print("--- REGISTRAR EQUIPO ---")
+    nombre = input("Nombre del equipo: ")
     if nombre == "":
-        print("Error: el nombre del equipo no puede estar vacío.")
-        return
-    if existe_equipo(nombre):
-        print("Error: ya existe un equipo con ese nombre.")
+        print("El nombre no puede estar vacio.")
         return
 
-    cuota = leer_decimal_no_negativo("Cuota de inscripción (puede ser 0): ")
-    nuevo_equipo = {
-        "nombre": nombre,
-        "cuota": cuota
-    }
-    equipos.append(nuevo_equipo)
-    print(f"Equipo '{nombre}' registrado con cuota ${cuota:.2f}.")
+    for eq in equipos:
+        if eq["nombre"].lower() == nombre.lower():
+            print("Ese equipo ya existe.")
+            return
+
+    cuota = float(input("Cuota de inscripcion (puede ser 0): "))
+    if cuota < 0:
+        print("La cuota no puede ser negativa.")
+        return
+
+    equipos.append({"nombre": nombre, "cuota": cuota})
+    print("Equipo registrado:", nombre, "- Cuota:", cuota)
 
 
 def consultar_equipos():
-    print("\n--- EQUIPOS REGISTRADOS ---")
+    print()
+    print("--- EQUIPOS REGISTRADOS ---")
     if len(equipos) == 0:
-        print("No hay equipos registrados todavía.")
+        print("No hay equipos registrados.")
         return
 
-    for i in range(len(equipos)):
-        eq = equipos[i]
-        print(f"{i + 1}. {eq['nombre']} - Cuota: ${eq['cuota']:.2f}")
+    i = 1
+    for eq in equipos:
+        print(i, "-", eq["nombre"], "| Cuota:", eq["cuota"])
+        i = i + 1
 
 
 def programar_partido():
-    print("\n--- PROGRAMAR PARTIDO ---")
+    print()
+    print("--- PROGRAMAR PARTIDO ---")
     if len(equipos) < 2:
-        print("Se necesitan al menos 2 equipos registrados para programar un partido.")
+        print("Se necesitan al menos 2 equipos.")
         return
 
     consultar_equipos()
-    num1 = leer_entero("Número del primer equipo: ")
-    num2 = leer_entero("Número del segundo equipo: ")
+    n1 = int(input("Numero del primer equipo: "))
+    n2 = int(input("Numero del segundo equipo: "))
 
-    if num1 < 1 or num1 > len(equipos) or num2 < 1 or num2 > len(equipos):
-        print("Error: número de equipo fuera de rango.")
+    if n1 < 1 or n1 > len(equipos) or n2 < 1 or n2 > len(equipos):
+        print("Numero de equipo no valido.")
         return
 
-    if num1 == num2:
-        print("Error: un equipo no puede jugar contra sí mismo.")
+    if n1 == n2:
+        print("Un equipo no puede jugar contra si mismo.")
         return
 
-    nombre1 = equipos[num1 - 1]["nombre"]
-    nombre2 = equipos[num2 - 1]["nombre"]
-
-    nuevo_partido = {
-        "equipo1": nombre1,
-        "equipo2": nombre2,
+    eq1 = equipos[n1 - 1]["nombre"]
+    eq2 = equipos[n2 - 1]["nombre"]
+    partidos.append({
+        "equipo1": eq1,
+        "equipo2": eq2,
         "sets1": 0,
         "sets2": 0,
         "finalizado": False
-    }
-    partidos.append(nuevo_partido)
-    print(f"Partido #{len(partidos)} programado: {nombre1} vs {nombre2} (Pendiente).")
+    })
+    print("Partido programado:", eq1, "vs", eq2)
 
 
 def consultar_partidos():
-    print("\n--- PARTIDOS PENDIENTES ---")
-    hay_pendientes = False
+    print()
+    print("--- PARTIDOS PENDIENTES ---")
+    pendientes = 0
     for i in range(len(partidos)):
         p = partidos[i]
-        if not p["finalizado"]:
-            print(f"Partido #{i + 1}: {p['equipo1']} vs {p['equipo2']}")
-            hay_pendientes = True
-    if not hay_pendientes:
+        if p["finalizado"] == False:
+            print("Partido", i + 1, ":", p["equipo1"], "vs", p["equipo2"])
+            pendientes = pendientes + 1
+    if pendientes == 0:
         print("No hay partidos pendientes.")
 
-    print("\n--- PARTIDOS FINALIZADOS ---")
-    hay_finalizados = False
+    print()
+    print("--- PARTIDOS FINALIZADOS ---")
+    finalizados = 0
     for i in range(len(partidos)):
         p = partidos[i]
-        if p["finalizado"]:
-            print(f"Partido #{i + 1}: {p['equipo1']} {p['sets1']} - {p['sets2']} {p['equipo2']}")
-            hay_finalizados = True
-    if not hay_finalizados:
+        if p["finalizado"] == True:
+            print("Partido", i + 1, ":", p["equipo1"], p["sets1"], "-", p["sets2"], p["equipo2"])
+            finalizados = finalizados + 1
+    if finalizados == 0:
         print("No hay partidos finalizados.")
 
 
-def es_resultado_valido(s1, s2):
-    resultados_validos = [
-        (3, 0), (3, 1), (3, 2),
-        (0, 3), (1, 3), (2, 3)
-    ]
-    return (s1, s2) in resultados_validos
-
-
 def registrar_resultado():
-    print("\n--- REGISTRAR RESULTADO DE PARTIDO ---")
-    pendientes_indices = []
+    print()
+    print("--- REGISTRAR RESULTADO ---")
+    hay_pendientes = False
     for i in range(len(partidos)):
-        if not partidos[i]["finalizado"]:
-            pendientes_indices.append(i)
+        if partidos[i]["finalizado"] == False:
+            print("Partido", i + 1, ":", partidos[i]["equipo1"], "vs", partidos[i]["equipo2"])
+            hay_pendientes = True
 
-    if len(pendientes_indices) == 0:
-        print("No hay partidos pendientes por registrar.")
+    if hay_pendientes == False:
+        print("No hay partidos pendientes.")
         return
 
-    print("Partidos pendientes:")
-    for idx in pendientes_indices:
-        p = partidos[idx]
-        print(f"Partido #{idx + 1}: {p['equipo1']} vs {p['equipo2']}")
-
-    numero = leer_entero("Ingrese el número (#) del partido: ")
-    if numero < 1 or numero > len(partidos):
-        print("Error: número de partido no válido.")
+    num = int(input("Numero del partido: "))
+    if num < 1 or num > len(partidos):
+        print("Numero de partido no valido.")
         return
 
-    partido = partidos[numero - 1]
-    if partido["finalizado"]:
-        print("Error: este partido ya tiene resultado registrado. No se puede repetir resultado.")
+    p = partidos[num - 1]
+    if p["finalizado"] == True:
+        print("Ese partido ya tiene resultado. No se puede repetir.")
         return
 
-    print(f"Partido seleccionado: {partido['equipo1']} vs {partido['equipo2']}")
-    print("Resultados válidos: 3-0, 3-1, 3-2 o sus inversos (0-3, 1-3, 2-3).")
-    s1 = leer_entero(f"Sets ganados por {partido['equipo1']}: ")
-    s2 = leer_entero(f"Sets ganados por {partido['equipo2']}: ")
+    print("Resultados validos: 3-0, 3-1, 3-2, 0-3, 1-3, 2-3")
+    s1 = int(input("Sets de " + p["equipo1"] + ": "))
+    s2 = int(input("Sets de " + p["equipo2"] + ": "))
 
-    if not es_resultado_valido(s1, s2):
-        print("Error: resultado inválido. Debe ser 3-0, 3-1, 3-2, 0-3, 1-3 o 2-3.")
+    valido = False
+    if s1 == 3 and (s2 == 0 or s2 == 1 or s2 == 2):
+        valido = True
+    elif s2 == 3 and (s1 == 0 or s1 == 1 or s1 == 2):
+        valido = True
+
+    if valido == False:
+        print("Resultado invalido.")
         return
 
-    partido["sets1"] = s1
-    partido["sets2"] = s2
-    partido["finalizado"] = True
-    print(f"Resultado guardado: {partido['equipo1']} {s1} - {s2} {partido['equipo2']}.")
+    p["sets1"] = s1
+    p["sets2"] = s2
+    p["finalizado"] = True
+    print("Resultado guardado:", p["equipo1"], s1, "-", s2, p["equipo2"])
 
 
-def modificar_nombre_equipo():
-    print("\n--- MODIFICAR NOMBRE DE EQUIPO ---")
+def modificar_nombre():
+    print()
+    print("--- MODIFICAR NOMBRE DE EQUIPO ---")
     if len(equipos) == 0:
         print("No hay equipos registrados.")
         return
 
     consultar_equipos()
-    numero = leer_entero("Número del equipo a modificar: ")
-    if numero < 1 or numero > len(equipos):
-        print("Error: número de equipo fuera de rango.")
+    num = int(input("Numero del equipo a modificar: "))
+    if num < 1 or num > len(equipos):
+        print("Numero de equipo no valido.")
         return
 
-    nombre_anterior = equipos[numero - 1]["nombre"]
-    nuevo_nombre = input("Nuevo nombre del equipo: ").strip()
-
-    if nuevo_nombre == "":
-        print("Error: el nuevo nombre no puede estar vacío.")
-        return
-    if existe_equipo(nuevo_nombre) and nuevo_nombre.lower() != nombre_anterior.lower():
-        print("Error: ya existe otro equipo con ese nombre.")
+    anterior = equipos[num - 1]["nombre"]
+    nuevo = input("Nuevo nombre: ")
+    if nuevo == "":
+        print("El nombre no puede estar vacio.")
         return
 
-    print("\n--- CAMBIO EN EQUIPO ---")
-    print(f"Antes  : {nombre_anterior}")
-    equipos[numero - 1]["nombre"] = nuevo_nombre
-    print(f"Después: {nuevo_nombre}")
+    for eq in equipos:
+        if eq["nombre"].lower() == nuevo.lower() and eq["nombre"] != anterior:
+            print("Ya existe otro equipo con ese nombre.")
+            return
 
-    print("\n--- CAMBIO EN PARTIDOS ---")
-    hubo_cambios = False
+    print("Equipo antes:", anterior)
+    equipos[num - 1]["nombre"] = nuevo
+    print("Equipo despues:", nuevo)
+
     for i in range(len(partidos)):
         p = partidos[i]
-        if p["equipo1"] == nombre_anterior or p["equipo2"] == nombre_anterior:
-            hubo_cambios = True
-            estado = f"{p['sets1']} - {p['sets2']}" if p["finalizado"] else "Pendiente"
-            antes_texto = f"Partido #{i + 1}: {p['equipo1']} vs {p['equipo2']} ({estado})"
-
-            if p["equipo1"] == nombre_anterior:
-                p["equipo1"] = nuevo_nombre
-            if p["equipo2"] == nombre_anterior:
-                p["equipo2"] = nuevo_nombre
-
-            despues_texto = f"Partido #{i + 1}: {p['equipo1']} vs {p['equipo2']} ({estado})"
-            print(f"Antes  : {antes_texto}")
-            print(f"Después: {despues_texto}")
-
-    if not hubo_cambios:
-        print("Este equipo no tenía partidos registrados.")
+        if p["equipo1"] == anterior or p["equipo2"] == anterior:
+            print("Partido", i + 1, "antes:", p["equipo1"], "vs", p["equipo2"])
+            if p["equipo1"] == anterior:
+                p["equipo1"] = nuevo
+            if p["equipo2"] == anterior:
+                p["equipo2"] = nuevo
+            print("Partido", i + 1, "despues:", p["equipo1"], "vs", p["equipo2"])
 
 
-def buscar_fila_equipo(tabla, nombre):
-    for fila in tabla:
-        if fila["nombre"] == nombre:
-            return fila
-    return None
-
-
-def calcular_estadisticas():
+def calcular_tabla():
     tabla = []
     for eq in equipos:
+        nombre = eq["nombre"]
+        pj = 0
+        pg = 0
+        pp = 0
+        puntos = 0
+
+        for p in partidos:
+            if p["finalizado"] == True:
+                if p["equipo1"] == nombre:
+                    pj = pj + 1
+                    if p["sets1"] > p["sets2"]:
+                        pg = pg + 1
+                        if p["sets2"] == 2:
+                            puntos = puntos + 2
+                        else:
+                            puntos = puntos + 3
+                    else:
+                        pp = pp + 1
+                        if p["sets1"] == 2:
+                            puntos = puntos + 1
+                elif p["equipo2"] == nombre:
+                    pj = pj + 1
+                    if p["sets2"] > p["sets1"]:
+                        pg = pg + 1
+                        if p["sets1"] == 2:
+                            puntos = puntos + 2
+                        else:
+                            puntos = puntos + 3
+                    else:
+                        pp = pp + 1
+                        if p["sets2"] == 2:
+                            puntos = puntos + 1
+
+        if pj > 0:
+            porcentaje = (pg / pj) * 100
+        else:
+            porcentaje = 0.0
+
         tabla.append({
-            "nombre": eq["nombre"],
-            "pj": 0,
-            "pg": 0,
-            "pp": 0,
-            "puntos": 0,
-            "porcentaje": 0.0
+            "nombre": nombre,
+            "pj": pj,
+            "pg": pg,
+            "pp": pp,
+            "puntos": puntos,
+            "porcentaje": porcentaje
         })
 
-    for p in partidos:
-        if not p["finalizado"]:
-            continue
-
-        fila1 = buscar_fila_equipo(tabla, p["equipo1"])
-        fila2 = buscar_fila_equipo(tabla, p["equipo2"])
-        if fila1 is None or fila2 is None:
-            continue
-
-        s1 = p["sets1"]
-        s2 = p["sets2"]
-
-        fila1["pj"] += 1
-        fila2["pj"] += 1
-
-        if s1 > s2:
-            fila1["pg"] += 1
-            fila2["pp"] += 1
-            if s2 == 2:
-                fila1["puntos"] += 2
-                fila2["puntos"] += 1
-            else:
-                fila1["puntos"] += 3
-        else:
-            fila2["pg"] += 1
-            fila1["pp"] += 1
-            if s1 == 2:
-                fila2["puntos"] += 2
-                fila1["puntos"] += 1
-            else:
-                fila2["puntos"] += 3
-
-    for fila in tabla:
-        if fila["pj"] > 0:
-            fila["porcentaje"] = (fila["pg"] / fila["pj"]) * 100
-        else:
-            fila["porcentaje"] = 0.0
-
-    # Ordenar de mayor a menor por puntos, luego por partidos ganados
-    n = len(tabla)
-    for i in range(n):
-        for j in range(0, n - i - 1):
-            actual = tabla[j]
-            siguiente = tabla[j + 1]
-            debe_cambiar = False
-            if siguiente["puntos"] > actual["puntos"]:
-                debe_cambiar = True
-            elif siguiente["puntos"] == actual["puntos"] and siguiente["pg"] > actual["pg"]:
-                debe_cambiar = True
-
-            if debe_cambiar:
-                tabla[j] = siguiente
-                tabla[j + 1] = actual
+    # Ordenar de mayor a menor por puntos
+    for i in range(len(tabla)):
+        for j in range(len(tabla) - 1):
+            if tabla[j + 1]["puntos"] > tabla[j]["puntos"]:
+                temp = tabla[j]
+                tabla[j] = tabla[j + 1]
+                tabla[j + 1] = temp
 
     return tabla
 
 
 def mostrar_tabla():
-    print("\n--- TABLA DE POSICIONES ---")
+    print()
+    print("--- TABLA DE POSICIONES ---")
     if len(equipos) == 0:
-        print("No hay equipos registrados todavía.")
+        print("No hay equipos registrados.")
         return
 
-    tabla = calcular_estadisticas()
-    print(f"{'Equipo':<20} {'PJ':>4} {'PG':>4} {'PP':>4} {'Pts':>5} {'% Vic':>8}")
-    print("-" * 50)
+    tabla = calcular_tabla()
+    print("Equipo | PJ | PG | PP | Puntos | % Victorias")
     for fila in tabla:
         print(
-            f"{fila['nombre']:<20} "
-            f"{fila['pj']:>4} "
-            f"{fila['pg']:>4} "
-            f"{fila['pp']:>4} "
-            f"{fila['puntos']:>5} "
-            f"{fila['porcentaje']:>7.1f}%"
+            fila["nombre"], "|",
+            fila["pj"], "|",
+            fila["pg"], "|",
+            fila["pp"], "|",
+            fila["puntos"], "|",
+            fila["porcentaje"], "%"
         )
 
 
 def mostrar_resumen():
-    print("\n--- RESUMEN DEL CAMPEONATO ---")
+    print()
+    print("--- RESUMEN DEL CAMPEONATO ---")
     pendientes = 0
     finalizados = 0
     for p in partidos:
-        if p["finalizado"]:
-            finalizados += 1
+        if p["finalizado"] == True:
+            finalizados = finalizados + 1
         else:
-            pendientes += 1
+            pendientes = pendientes + 1
 
-    total_recaudado = 0.0
+    total = 0.0
     for eq in equipos:
-        total_recaudado += eq["cuota"]
+        total = total + eq["cuota"]
 
-    print(f"Partidos pendientes : {pendientes}")
-    print(f"Partidos finalizados: {finalizados}")
-    print(f"Total recaudado     : ${total_recaudado:.2f}")
+    print("Partidos pendientes:", pendientes)
+    print("Partidos finalizados:", finalizados)
+    print("Total recaudado:", total)
 
     if len(equipos) == 0 or finalizados == 0:
-        print("Líderes             : Aún no hay partidos finalizados.")
+        print("Lideres: Aun no hay partidos finalizados.")
         return
 
-    tabla = calcular_estadisticas()
-    mayor_puntaje = tabla[0]["puntos"]
-    lideres = []
+    tabla = calcular_tabla()
+    max_puntos = tabla[0]["puntos"]
+    print("Lideres:")
     for fila in tabla:
-        if fila["puntos"] == mayor_puntaje:
-            lideres.append(f"{fila['nombre']} ({fila['puntos']} pts)")
-
-    print("Líderes             : " + ", ".join(lideres))
+        if fila["puntos"] == max_puntos:
+            print("-", fila["nombre"], "con", fila["puntos"], "puntos")
 
 
-def mostrar_menu():
-    print("\n=========================================")
-    print("       CAMPEONATO DE VOLEIBOL")
-    print("=========================================")
-    print("1. Registrar equipo")
-    print("2. Consultar equipos")
-    print("3. Programar partido")
-    print("4. Consultar partidos (pendientes y finalizados)")
-    print("5. Registrar resultado de partido")
-    print("6. Modificar nombre de equipo")
-    print("7. Generar tabla de posiciones")
-    print("8. Ver resumen del campeonato")
-    print("0. Salir")
-    print("=========================================")
-
-
-def main():
+def menu():
     opcion = -1
     while opcion != 0:
-        mostrar_menu()
-        opcion = leer_entero("Seleccione una opción: ")
+        print()
+        print("=== CAMPEONATO DE VOLEIBOL ===")
+        print("1. Registrar equipo")
+        print("2. Consultar equipos")
+        print("3. Programar partido")
+        print("4. Consultar partidos")
+        print("5. Registrar resultado")
+        print("6. Modificar nombre de equipo")
+        print("7. Tabla de posiciones")
+        print("8. Resumen del campeonato")
+        print("0. Salir")
+        opcion = int(input("Elige una opcion: "))
 
         if opcion == 1:
             registrar_equipo()
@@ -378,16 +315,15 @@ def main():
         elif opcion == 5:
             registrar_resultado()
         elif opcion == 6:
-            modificar_nombre_equipo()
+            modificar_nombre()
         elif opcion == 7:
             mostrar_tabla()
         elif opcion == 8:
             mostrar_resumen()
         elif opcion == 0:
-            print("Saliendo del sistema. ¡Hasta luego!")
+            print("Hasta luego.")
         else:
-            print("Opción no válida. Intente de nuevo.")
+            print("Opcion no valida.")
 
 
-if __name__ == "__main__":
-    main()
+menu()
